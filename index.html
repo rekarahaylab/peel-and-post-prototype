@@ -3662,7 +3662,7 @@ setTab = function (id, o) { if (id !== S.tab) V2.page = 0; _setTab(id, o); };
 
 /* ---------------------------------------------------------------- browse mode → make mode */
 const BROWSE_HINT = () => S.draft ? "Welcome back! Your card is still on the table. Tap Continue your card when you're ready."
-  : "Welcome in! Have a look around the shelves, then tap Create your card.";
+  : seasonWelcome();
 for (const k of Object.keys(HINTS)) { const f = HINTS[k]; HINTS[k] = () => (V2.mode === "browse" ? BROWSE_HINT() : f()); }
 HINTS.paper = ((f) => () => (V2.mode === "browse" ? BROWSE_HINT() : `Pick a paper from the shelf and drag it onto the table ${mobile() ? "below" : "on the right"}.`))(HINTS.paper);
 
@@ -4855,7 +4855,7 @@ const INTRO = (() => {
       an(q(".d-on"), [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
       an($("#inSign"), [{ transform: "rotateY(0)" }, { transform: "rotateY(180deg)" }], { duration: 1, delay: 700 });
       const p = ppStart(); Object.assign(A, { x: p.x, foot: p.foot, h: p.h, op: 1 }); pose("wave");
-      at(300, () => talk("Hi! I'm Pospus ✉ Come on in!", 1600));
+      at(300, () => talk(seasonHello(), 1600));
       at(2600, () => finish(true));
       return;
     }
@@ -4888,7 +4888,7 @@ const INTRO = (() => {
       tw({ oy: 0, sx: 1.05, sy: 0.95 }, 260, E.in, 410);
       tw({ sx: 1, sy: 1 }, 260, E.back, 670);
     });
-    at(4100, () => { pose("wave"); talk("Hi! I'm Pospus ✉ Come on in!", 1500); });
+    at(4100, () => { pose("wave"); talk(seasonHello(), 1500); });
     /* 5 — CLOSED flips to OPEN */
     at(4600, () => { SND.fx("clack"); an($("#inSign"), [
       { transform: "rotate(0) rotateY(0)" }, { transform: "rotate(-5deg) rotateY(70deg)", offset: .35 },
@@ -5237,6 +5237,177 @@ $("#holder").addEventListener("pointerout", (e) => { if (e.target.closest?.(".ca
 
 /* ---------- saved drafts: drop anything that isn't confetti */
 load = ((orig) => function () { orig(); if (S.draft && !okCf(S.draft.cf)) S.draft.cf = ""; S.sent.forEach((g) => { if (!okCf(g.card.cf)) g.card.cf = ""; }); })(load);
+
+/* =====================================================================
+   SEASONS (29 Nov) — a seasonal skin that switches itself on and off by
+   date, so there is only ever one shop to maintain.
+   · holiday = Christmas & New Year, 1 Dec – 6 Jan: string lights, holly on
+     the sign, snow, a "Christmas & New Year" shelf, Pine/Snow paper and a
+     festive Pospus greeting. Outside that window the shop looks as usual.
+   · Preview any day with ?theme=holiday, force the normal look with
+     ?theme=default.
+   · The holiday stickers stay registered all year, so a card sent in
+     December still opens properly in February; only the shelf tab hides.
+   ===================================================================== */
+const SEASONS = { holiday: { from: [12, 1], to: [1, 6] } };
+function activeSeason(now = new Date()) {
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "default") return null;
+  if (q && SEASONS[q]) return q;
+  const md = (now.getMonth() + 1) * 100 + now.getDate();
+  for (const [id, { from, to }] of Object.entries(SEASONS)) {
+    const a = from[0] * 100 + from[1], b = to[0] * 100 + to[1];
+    if (a <= b ? md >= a && md <= b : md >= a || md <= b) return id;
+  }
+  return null;
+}
+const SEASON = activeSeason();
+function newYearWeek(now = new Date()) { const m = now.getMonth() + 1, d = now.getDate(); return (m === 12 && d >= 26) || (m === 1 && d <= 6); }
+const seasonWish = () => (newYearWeek() ? "Happy New Year" : "Merry Christmas");
+function seasonHello() { return SEASON === "holiday" ? `${seasonWish()}! I'm Pospus ✉ Come on in!` : "Hi! I'm Pospus ✉ Come on in!"; }
+function seasonWelcome() {
+  return SEASON === "holiday" ? `${seasonWish()}! The holiday shelf is stocked. Have a look around, then tap Create your card.`
+    : "Welcome in! Have a look around the shelves, then tap Create your card.";
+}
+
+/* ---------------------------------------------------------------- holiday stickers */
+const HOL = (() => {
+  const red = C.tomato, redD = C.tomatoD, grn = "#3E9A5C", grnD = "#2B7346", gold = C.mustard, goldD = C.mustardD;
+  const caneD = "M44 112 V46 C44 18 86 18 86 46 V56";
+  const art = [
+    ["xm-tree", "Christmas Tree", 2000, () => {
+      const balls = [[46, 58, red], [70, 64, gold], [38, 84, C.cobaltL], [62, 88, red], [86, 86, gold], [54, 70, C.pink]]
+        .map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${f}" stroke-width="2.5"/>`).join("");
+      return boldSVG(`<rect x="52" y="96" width="16" height="18" rx="3" fill="${C.brown}"/>
+        <path d="M60 22 L88 52 H76 L100 78 H86 L110 102 H10 L34 78 H20 L44 52 H32 Z" fill="${grn}"/>
+        <path d="M36 66 Q60 76 82 62 M28 92 Q60 100 94 88" fill="none" stroke="${C.white}" stroke-width="3" data-nocut="1"/>${balls}
+        <polygon points="${starPts(60, 20, 14, 6)}" fill="${gold}"/>`);
+    }],
+    ["xm-hat", "Santa Hat", 2000, () => boldSVG(`<path d="M18 86 C24 50 50 20 84 24 C102 26 110 42 102 60 C94 48 82 48 78 56 C72 68 74 78 76 86 Z" fill="${red}"/>
+      <rect x="10" y="78" width="80" height="24" rx="12" fill="${C.white}"/><circle cx="102" cy="64" r="13" fill="${C.white}"/>${shine("M34 64 Q42 44 58 34")}`)],
+    ["xm-cane", "Candy Cane", 1000, () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g fill="none" stroke-linecap="round">
+      <path d="${caneD}" stroke="#fff" stroke-width="36"/><path d="${caneD}" stroke="${SOFT.line}" stroke-width="24"/>
+      <path d="${caneD}" stroke="#FFF8EC" stroke-width="19"/><path d="${caneD}" stroke="${red}" stroke-width="19" stroke-linecap="butt" stroke-dasharray="9 9"/>
+      <path d="M50 104 V48 C50 30 66 26 74 32" stroke="#fff" stroke-width="3.5" opacity=".6"/></g></svg>`],
+    ["xm-bauble", "Bauble", 1000, () => boldSVG(`<circle cx="60" cy="68" r="40" fill="${red}"/>
+      <path d="M22 60 Q41 50 60 60 T98 60 V76 Q79 86 60 76 T22 76 Z" fill="${gold}" stroke-width="3"/>
+      <rect x="49" y="18" width="22" height="14" rx="3" fill="${goldD}"/><path d="M54 18 Q60 4 66 18" fill="none" stroke-width="4"/>${shine("M34 50 Q38 38 50 34")}`)],
+    ["xm-snowman", "Snowman", 2000, () => boldSVG(`<circle cx="60" cy="84" r="28" fill="${C.white}"/><circle cx="60" cy="44" r="21" fill="${C.white}"/>
+      <path d="M38 60 Q60 70 82 60 L84 68 Q60 80 36 68 Z" fill="${red}"/><path d="M70 66 L80 92 L70 94 L64 70 Z" fill="${redD}"/>
+      <path d="M60 46 L82 50 L60 54 Z" fill="#F08A2E" stroke-width="2.5"/>
+      <circle cx="52" cy="38" r="3" fill="${INK}" stroke="none"/><circle cx="68" cy="38" r="3" fill="${INK}" stroke="none"/>
+      <circle cx="60" cy="80" r="3.2" fill="${INK}" stroke="none"/><circle cx="60" cy="94" r="3.2" fill="${INK}" stroke="none"/>
+      <rect x="44" y="12" width="32" height="16" rx="3" fill="${C.navy}"/><rect x="36" y="25" width="48" height="6" rx="3" fill="${C.navy}"/>`)],
+    ["xm-ginger", "Gingerbread", 2000, () => boldSVG(`<path d="M40 48 H80 L102 56 Q110 64 102 72 L84 68 L86 84 L98 104 Q98 116 86 114 L66 94 H54 L34 114 Q22 116 22 104 L34 84 L36 68 L18 72 Q10 64 18 56 Z" fill="#C9803F"/>
+      <circle cx="60" cy="30" r="20" fill="#C9803F"/>
+      <path d="M20 62 q4 4 8 0 M92 62 q4 4 8 0 M30 106 q4 -4 8 0 M82 106 q4 -4 8 0" fill="none" stroke="${C.white}" stroke-width="3" data-nocut="1"/>
+      <circle cx="53" cy="26" r="2.8" fill="${INK}" stroke="none"/><circle cx="67" cy="26" r="2.8" fill="${INK}" stroke="none"/><path d="M52 36 Q60 42 68 36" fill="none" stroke-width="3"/>
+      <circle cx="60" cy="58" r="4" fill="${red}" stroke-width="2"/><circle cx="60" cy="72" r="4" fill="${grn}" stroke-width="2"/>`)],
+    ["xm-wreath", "Wreath", 2000, () => {
+      let lv = ""; for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, x = 60 + Math.cos(a) * 34, y = 56 + Math.sin(a) * 34;
+        lv += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="11" ry="6" fill="${i % 2 ? grn : grnD}" stroke-width="2" transform="rotate(${((a * 180) / Math.PI + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+      const ber = [[30, 36], [88, 30], [96, 66], [26, 72], [60, 20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${red}" stroke-width="2"/>`).join("");
+      return boldSVG(`<path d="M16 56 a44 44 0 1 0 88 0 a44 44 0 1 0 -88 0 Z M38 56 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z" fill="${grnD}" fill-rule="evenodd"/>${lv}${ber}
+        <path d="M58 92 C42 76 26 82 32 96 C36 106 50 100 58 94 Z M62 92 C78 76 94 82 88 96 C84 106 70 100 62 94 Z" fill="${red}"/>
+        <path d="M56 96 L46 116 L54 112 L58 118 Z M64 96 L74 116 L66 112 L62 118 Z" fill="${redD}"/><rect x="52" y="86" width="16" height="14" rx="5" fill="${red}"/>`);
+    }],
+    ["xm-gift", "Christmas Gift", 2000, () => boldSVG(`<rect x="18" y="50" width="84" height="60" rx="5" fill="${grn}"/><rect x="12" y="38" width="96" height="18" rx="4" fill="${grnD}"/>
+      <rect x="52" y="38" width="16" height="72" fill="${red}" stroke-width="3"/>
+      <path d="M58 38 C40 14 18 22 26 34 C30 40 44 40 58 38 Z M62 38 C80 14 102 22 94 34 C90 40 76 40 62 38 Z" fill="${red}"/>
+      <g fill="${C.white}" stroke="none" opacity=".85"><circle cx="32" cy="68" r="3"/><circle cx="86" cy="76" r="3"/><circle cx="36" cy="94" r="3"/><circle cx="84" cy="98" r="3"/></g>`)],
+    ["xm-flake", "Snowflake", 1000, () => {
+      let s = ""; for (let i = 0; i < 3; i++) s += `<rect x="55" y="10" width="10" height="100" rx="5" fill="${C.sky}" transform="rotate(${i * 60} 60 60)"/>`;
+      let b = ""; for (let i = 0; i < 6; i++) b += `<path d="M48 24 L60 34 L72 24" fill="none" stroke-width="5" transform="rotate(${i * 60} 60 60)"/>`;
+      return boldSVG(`${s}${b}<circle cx="60" cy="60" r="11" fill="${C.white}"/>`);
+    }],
+    ["ny-fireworks", "Fireworks", 2000, () => {
+      const cols = [red, gold, C.cobaltL, C.pink, grn]; let r = "";
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, x1 = 60 + Math.cos(a) * 16, y1 = 60 + Math.sin(a) * 16, x2 = 60 + Math.cos(a) * 44, y2 = 60 + Math.sin(a) * 44, c = cols[i % 5];
+        r += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke-width="9"/><path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${c}" stroke-width="4.5" data-nocut="1"/><circle cx="${(60 + Math.cos(a) * 52).toFixed(1)}" cy="${(60 + Math.sin(a) * 52).toFixed(1)}" r="4" fill="${c}" stroke-width="2"/>`; }
+      return boldSVG(`${r}<polygon points="${starPts(60, 60, 13, 5.5, 4, 0)}" fill="${gold}"/>`);
+    }],
+    ["ny-clock", "Midnight Clock", 2000, () => boldSVG(`<circle cx="30" cy="24" r="14" fill="${gold}"/><circle cx="90" cy="24" r="14" fill="${gold}"/>
+      <path d="M36 104 L28 114 M84 104 L92 114" fill="none" stroke-width="7"/><circle cx="60" cy="64" r="44" fill="${red}"/><circle cx="60" cy="64" r="34" fill="${C.cream}"/>
+      <g stroke-width="4"><path d="M60 34 V40 M60 88 V94 M30 64 H36 M84 64 H90" fill="none"/></g>
+      <path d="M60 64 L57 40" fill="none" stroke-width="5"/><path d="M60 64 L60 34" fill="none" stroke-width="3.5"/><circle cx="60" cy="64" r="4" fill="${INK}"/>${shine("M30 46 Q36 34 48 28")}`)],
+    ["ny-bubbly", "Bubbly", 2000, () => boldSVG(`<path d="M50 50 L50 38 H70 L70 50 C82 56 84 66 84 76 V108 Q84 114 78 114 H42 Q36 114 36 108 V76 C36 66 38 56 50 50 Z" fill="${grnD}"/>
+      <path d="M50 50 L50 38 H70 L70 50 C76 53 79 57 81 62 H39 C41 57 44 53 50 50 Z" fill="${gold}"/><rect x="40" y="78" width="40" height="22" rx="3" fill="${C.cream}"/>
+      <polygon points="${starPts(60, 89, 7, 3)}" fill="${red}" stroke-width="2"/><rect x="52" y="12" width="16" height="16" rx="4" fill="${C.tan}" transform="rotate(18 60 20)"/>
+      <g fill="${gold}" stroke-width="2"><circle cx="40" cy="22" r="4"/><circle cx="84" cy="16" r="3.5"/><circle cx="90" cy="34" r="4.5"/><circle cx="30" cy="38" r="3"/></g>`)],
+  ];
+  const letters = [
+    ["xm-merry", "Merry Christmas!", [["Merry", "Christmas!"], red, gold]],
+    ["xm-natal", "Selamat Natal", [["Selamat", "Natal"], grnD, gold]],
+    ["ny-happy", "Happy New Year!", [["Happy", "New Year!"], C.cobalt, gold]],
+    ["ny-2027", "Hello 2027!", [["Hello", "2027!"], red, C.pinkL]],
+  ];
+  for (const [id, name, price, make] of art) STK[id] = { id, name, alt: `${name} sticker`, price, holiday: true, src: svgURI(id === "xm-cane" ? make() : soften(make())) };
+  for (const [id, name, spec] of letters) { STK[id] = { id, name, alt: `Lettering sticker: ${name}`, price: 3000, holiday: true, src: "" }; LETTERING[id] = spec; }
+  return { id: "holiday", name: "Christmas & New Year", stickers: [...art.map((a) => a[0]), ...letters.map((l) => l[0])] };
+})();
+CONTAINER.holiday = CONTAINER.birthday;
+const isHolidayCard = (card) => !!card?.stickers?.some((x) => STK[x.sid]?.holiday);
+
+if (SEASON === "holiday") {
+  document.body.classList.add("season-holiday");
+  /* shelf: the holiday tab sits first among the sticker shelves */
+  CATS.unshift(HOL); CAT[HOL.id] = HOL;
+  TABS.splice(TABS.findIndex((t) => t.id === "frames") + 1, 0, HOL);
+  COLORS.push(["#2F6B4F", "Pine"], ["#EEF4FB", "Snow"]);
+  $("#inSay").innerHTML = `${seasonWish()}! I'm Pospus ✉<br>Come on in!`;
+
+  /* scene: string lights along the ceiling + holly on the sign (scene coords 1671×941) */
+  const BULBS = ["#E5473A", "#F6C945", "#3E9A5C", "#4F86FF", "#FF8FB8"];
+  function lights(x0, x1, y, sag, step, k0) {
+    const pt = (t) => [x0 + (x1 - x0) * t, y + sag * 4 * t * (1 - t)];
+    let wire = `<path d="M${x0} ${y} Q${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" stroke="#5A3418" stroke-width="2.4" opacity=".75"/>`, b = "";
+    const n = Math.max(2, Math.round((x1 - x0) / step));
+    for (let i = 1; i < n; i++) {
+      const [x, yy] = pt(i / n), c = BULBS[(k0 + i) % BULBS.length], d = ((k0 + i) * 0.37) % 1.6;
+      b += `<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) rotate(${((i / n - 0.5) * -22).toFixed(1)})">
+        <circle class="hb-glow" cy="14" r="17" fill="${c}" style="animation-delay:${d.toFixed(2)}s"/>
+        <rect x="-3.5" y="-1" width="7" height="6" rx="1.5" fill="#6B5A4A"/><ellipse cy="14" rx="6.5" ry="10" fill="${c}" stroke="rgba(90,40,10,.35)" stroke-width="1.2"/>
+        <ellipse cx="-2" cy="10" rx="1.8" ry="3.5" fill="#fff" opacity=".7"/></g>`;
+    }
+    return wire + b;
+  }
+  function holly(x, y, s, flip) {
+    const leaf = (r) => `<path transform="rotate(${r})" d="M0 0 C6 -6 4 -14 12 -16 C12 -22 20 -24 24 -28 C26 -20 34 -18 34 -12 C28 -8 30 0 22 4 C18 10 8 6 0 0 Z" fill="#3E9A5C" stroke="#245E3A" stroke-width="1.6" stroke-linejoin="round"/>`;
+    return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})" filter="url(#pf)">${leaf(-30)}${leaf(60)}${leaf(150)}
+      <circle cx="-2" cy="-2" r="6" fill="#E5473A" stroke="#9C2620" stroke-width="1.4"/><circle cx="8" cy="4" r="6" fill="#E5473A" stroke="#9C2620" stroke-width="1.4"/><circle cx="-4" cy="9" r="6" fill="#E5473A" stroke="#9C2620" stroke-width="1.4"/></g>`;
+  }
+  let lit = "", x = -40, k = 0;
+  while (x < 1671) { const w = 300; lit += lights(x, x + w, 6, 26, 44, k); x += w; k += 3; }
+  $("#scene").insertAdjacentHTML("beforeend", `<svg class="hol-deco" viewBox="0 0 1671 941" aria-hidden="true">${lit}${holly(612, 236, 1.25, false)}${holly(1068, 236, 1.25, true)}</svg>`);
+}
+
+/* snow: on the shop in season (not while editing), and on a received card that carries holiday stickers */
+{
+  const flakes = Array.from({ length: 42 }, (_, i) => {
+    const h = hashStr("flake" + i), s = 3 + (h % 7), d = 9 + ((h >> 4) % 10), dl = -((h >> 9) % 18), dx = ((h >> 14) % 80) - 40;
+    return `<i style="--x:${((h >> 3) % 1000) / 10}%;--s:${s}px;--d:${d}s;--dl:${dl}s;--dx:${dx}px;opacity:${(0.55 + ((h >> 18) % 45) / 100).toFixed(2)}"></i>`;
+  }).join("");
+  document.body.insertAdjacentHTML("beforeend", `<div class="snow" aria-hidden="true">${flakes}</div>`);
+}
+drawRx = ((orig) => function () { orig(); document.body.classList.toggle("rx-holiday", SEASON === "holiday" || isHolidayCard(RX.rec?.card)); })(drawRx);
+addEventListener("hashchange", () => { if (!/^#\/k\//.test(location.hash)) document.body.classList.remove("rx-holiday"); });
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+.hol-deco { position: absolute; left: 0; top: 0; width: 1671px; height: 941px; z-index: 1; pointer-events: none; overflow: visible; }
+.hol-deco .hb-glow { opacity: .28; animation: hbTwinkle 1.6s ease-in-out infinite alternate; }
+@keyframes hbTwinkle { from { opacity: .08; } to { opacity: .42; } }
+body.season-holiday .tab[data-tab="holiday"][aria-selected="false"] { background: linear-gradient(#3E9A5C, #2B7346); color: #FFF8EC; box-shadow: 0 3px 0 #1F5A36, 0 8px 16px rgba(30, 90, 54, .3); }
+body.season-holiday .m-banner { position: relative; }
+body.season-holiday .m-banner::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px; pointer-events: none;
+  background: url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="26"><path d="M0 2 Q60 22 120 2" fill="none" stroke="#5A3418" stroke-width="1.4" opacity=".7"/>${[["#E5473A", 16, 6], ["#F6C945", 40, 11], ["#3E9A5C", 64, 12.5], ["#4F86FF", 88, 10], ["#FF8FB8", 110, 5]].map(([c, cx, cy]) => `<ellipse cx="${cx}" cy="${cy + 6}" rx="3.6" ry="5.4" fill="${c}"/>`).join("")}</svg>`)}") repeat-x 0 0 / 120px 26px; }
+.snow { position: fixed; inset: 0; z-index: 950; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.snow i { position: absolute; top: -14px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 3px rgba(110, 140, 190, .6); animation: snowFall var(--d) linear var(--dl) infinite; }
+@keyframes snowFall { to { transform: translate(var(--dx), 105vh); } }
+body.season-holiday:not(.mode-make) .snow, body.rx-holiday .snow { opacity: 1; }
+body.season-holiday #intro:not([hidden]) ~ .snow { opacity: 1; }
+#modal:not([hidden]) ~ .snow, #letter:not([hidden]) ~ .snow { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .snow, .hol-deco .hb-glow { animation: none; } .snow { display: none; } }
+</style>`);
 
 /* ------------------------------------------------------------ router + boot */
 function route() {
