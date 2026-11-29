@@ -5272,11 +5272,14 @@ function seasonWelcome() {
 
 /* ---------------------------------------------------------------- holiday stickers */
 const HOL = (() => {
-  const red = C.tomato, redD = C.tomatoD, grn = "#3E9A5C", grnD = "#2B7346", gold = C.mustard, goldD = C.mustardD;
+  /* bolder than the rest of the shop: saturated colours and a darker, thicker outline */
+  const red = "#E3231B", redD = "#A9140E", grn = "#14994A", grnD = "#0B6B31", gold = "#FFC20E", goldD = "#E39400";
+  const boldSoft = (svg) => soften(svg).replace('stroke-width="2.4"', 'stroke-width="3.6"').split(SOFT.line).join("#3E1E0E")
+    .replace('specularConstant=".8"', 'specularConstant=".32"').replace('flood-opacity=".32"', 'flood-opacity=".22"');
   const caneD = "M44 112 V46 C44 18 86 18 86 46 V56";
   const art = [
     ["xm-tree", "Christmas Tree", 2000, () => {
-      const balls = [[46, 58, red], [70, 64, gold], [38, 84, C.cobaltL], [62, 88, red], [86, 86, gold], [54, 70, C.pink]]
+      const balls = [[46, 58, red], [70, 64, gold], [38, 84, "#2F6BFF"], [62, 88, red], [86, 86, gold], [54, 70, "#FF4F9A"]]
         .map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${f}" stroke-width="2.5"/>`).join("");
       return boldSVG(`<rect x="52" y="96" width="16" height="18" rx="3" fill="${C.brown}"/>
         <path d="M60 22 L88 52 H76 L100 78 H86 L110 102 H10 L34 78 H20 L44 52 H32 Z" fill="${grn}"/>
@@ -5286,7 +5289,7 @@ const HOL = (() => {
     ["xm-hat", "Santa Hat", 2000, () => boldSVG(`<path d="M18 86 C24 50 50 20 84 24 C102 26 110 42 102 60 C94 48 82 48 78 56 C72 68 74 78 76 86 Z" fill="${red}"/>
       <rect x="10" y="78" width="80" height="24" rx="12" fill="${C.white}"/><circle cx="102" cy="64" r="13" fill="${C.white}"/>${shine("M34 64 Q42 44 58 34")}`)],
     ["xm-cane", "Candy Cane", 1000, () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g fill="none" stroke-linecap="round">
-      <path d="${caneD}" stroke="#fff" stroke-width="36"/><path d="${caneD}" stroke="${SOFT.line}" stroke-width="24"/>
+      <path d="${caneD}" stroke="#fff" stroke-width="36"/><path d="${caneD}" stroke="#3E1E0E" stroke-width="25"/>
       <path d="${caneD}" stroke="#FFF8EC" stroke-width="19"/><path d="${caneD}" stroke="${red}" stroke-width="19" stroke-linecap="butt" stroke-dasharray="9 9"/>
       <path d="M50 104 V48 C50 30 66 26 74 32" stroke="#fff" stroke-width="3.5" opacity=".6"/></g></svg>`],
     ["xm-bauble", "Bauble", 1000, () => boldSVG(`<circle cx="60" cy="68" r="40" fill="${red}"/>
@@ -5298,8 +5301,8 @@ const HOL = (() => {
       <circle cx="52" cy="38" r="3" fill="${INK}" stroke="none"/><circle cx="68" cy="38" r="3" fill="${INK}" stroke="none"/>
       <circle cx="60" cy="80" r="3.2" fill="${INK}" stroke="none"/><circle cx="60" cy="94" r="3.2" fill="${INK}" stroke="none"/>
       <rect x="44" y="12" width="32" height="16" rx="3" fill="${C.navy}"/><rect x="36" y="25" width="48" height="6" rx="3" fill="${C.navy}"/>`)],
-    ["xm-ginger", "Gingerbread", 2000, () => boldSVG(`<path d="M40 48 H80 L102 56 Q110 64 102 72 L84 68 L86 84 L98 104 Q98 116 86 114 L66 94 H54 L34 114 Q22 116 22 104 L34 84 L36 68 L18 72 Q10 64 18 56 Z" fill="#C9803F"/>
-      <circle cx="60" cy="30" r="20" fill="#C9803F"/>
+    ["xm-ginger", "Gingerbread", 2000, () => boldSVG(`<path d="M40 48 H80 L102 56 Q110 64 102 72 L84 68 L86 84 L98 104 Q98 116 86 114 L66 94 H54 L34 114 Q22 116 22 104 L34 84 L36 68 L18 72 Q10 64 18 56 Z" fill="#C4702A"/>
+      <circle cx="60" cy="30" r="20" fill="#C4702A"/>
       <path d="M20 62 q4 4 8 0 M92 62 q4 4 8 0 M30 106 q4 -4 8 0 M82 106 q4 -4 8 0" fill="none" stroke="${C.white}" stroke-width="3" data-nocut="1"/>
       <circle cx="53" cy="26" r="2.8" fill="${INK}" stroke="none"/><circle cx="67" cy="26" r="2.8" fill="${INK}" stroke="none"/><path d="M52 36 Q60 42 68 36" fill="none" stroke-width="3"/>
       <circle cx="60" cy="58" r="4" fill="${red}" stroke-width="2"/><circle cx="60" cy="72" r="4" fill="${grn}" stroke-width="2"/>`)],
@@ -5316,12 +5319,12 @@ const HOL = (() => {
       <path d="M58 38 C40 14 18 22 26 34 C30 40 44 40 58 38 Z M62 38 C80 14 102 22 94 34 C90 40 76 40 62 38 Z" fill="${red}"/>
       <g fill="${C.white}" stroke="none" opacity=".85"><circle cx="32" cy="68" r="3"/><circle cx="86" cy="76" r="3"/><circle cx="36" cy="94" r="3"/><circle cx="84" cy="98" r="3"/></g>`)],
     ["xm-flake", "Snowflake", 1000, () => {
-      let s = ""; for (let i = 0; i < 3; i++) s += `<rect x="55" y="10" width="10" height="100" rx="5" fill="${C.sky}" transform="rotate(${i * 60} 60 60)"/>`;
+      let s = ""; for (let i = 0; i < 3; i++) s += `<rect x="55" y="10" width="10" height="100" rx="5" fill="${"#7FC4FF"}" transform="rotate(${i * 60} 60 60)"/>`;
       let b = ""; for (let i = 0; i < 6; i++) b += `<path d="M48 24 L60 34 L72 24" fill="none" stroke-width="5" transform="rotate(${i * 60} 60 60)"/>`;
       return boldSVG(`${s}${b}<circle cx="60" cy="60" r="11" fill="${C.white}"/>`);
     }],
     ["ny-fireworks", "Fireworks", 2000, () => {
-      const cols = [red, gold, C.cobaltL, C.pink, grn]; let r = "";
+      const cols = [red, gold, "#2F6BFF", "#FF4F9A", grn]; let r = "";
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, x1 = 60 + Math.cos(a) * 16, y1 = 60 + Math.sin(a) * 16, x2 = 60 + Math.cos(a) * 44, y2 = 60 + Math.sin(a) * 44, c = cols[i % 5];
         r += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke-width="9"/><path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${c}" stroke-width="4.5" data-nocut="1"/><circle cx="${(60 + Math.cos(a) * 52).toFixed(1)}" cy="${(60 + Math.sin(a) * 52).toFixed(1)}" r="4" fill="${c}" stroke-width="2"/>`; }
       return boldSVG(`${r}<polygon points="${starPts(60, 60, 13, 5.5, 4, 0)}" fill="${gold}"/>`);
@@ -5341,7 +5344,7 @@ const HOL = (() => {
     ["ny-happy", "Happy New Year!", [["Happy", "New Year!"], C.cobalt, gold]],
     ["ny-2027", "Hello 2027!", [["Hello", "2027!"], red, C.pinkL]],
   ];
-  for (const [id, name, price, make] of art) STK[id] = { id, name, alt: `${name} sticker`, price, holiday: true, src: svgURI(id === "xm-cane" ? make() : soften(make())) };
+  for (const [id, name, price, make] of art) STK[id] = { id, name, alt: `${name} sticker`, price, holiday: true, src: svgURI(id === "xm-cane" ? make() : boldSoft(make())) };
   for (const [id, name, spec] of letters) { STK[id] = { id, name, alt: `Lettering sticker: ${name}`, price: 3000, holiday: true, src: "" }; LETTERING[id] = spec; }
   return { id: "holiday", name: "Christmas & New Year", stickers: [...art.map((a) => a[0]), ...letters.map((l) => l[0])] };
 })();
@@ -5378,7 +5381,99 @@ if (SEASON === "holiday") {
   }
   let lit = "", x = -40, k = 0;
   while (x < 1671) { const w = 300; lit += lights(x, x + w, 6, 26, 44, k); x += w; k += 3; }
-  $("#scene").insertAdjacentHTML("beforeend", `<svg class="hol-deco" viewBox="0 0 1671 941" aria-hidden="true">${lit}${holly(612, 236, 1.25, false)}${holly(1068, 236, 1.25, true)}</svg>`);
+  /* ---- Christmas dressing for the shop interior (scene coords 1671×941) ---- */
+  const rnd = ((seed) => () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x9E3779B9 >>> 0) / 4294967296))(20261225);
+  const PINE = ["#2E7D4A", "#1F6B3C", "#3E9A5C", "#256F40"];
+  /** pine rope along a quadratic swag, with tiny lights */
+  function pineSwag(x0, y0, x1, y1, sag, withLights = true) {
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + sag * 2, P = (t) => [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1];
+    const len = Math.hypot(x1 - x0, y1 - y0) + sag, n = Math.round(len / 5); let g = "", l = "";
+    for (let i = 0; i <= n; i++) { const [x, y] = P(i / n);
+      for (let j = 0; j < 3; j++) g += `<ellipse cx="${(x + (rnd() - .5) * 8).toFixed(1)}" cy="${(y + (rnd() - .5) * 10).toFixed(1)}" rx="${(8 + rnd() * 4).toFixed(1)}" ry="3.2" fill="${PINE[(i + j) % 4]}" transform="rotate(${(rnd() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+    if (withLights) for (let i = 1, m = Math.round(len / 34); i < m; i++) { const [x, y] = P(i / m), c = BULBS[i % BULBS.length];
+      l += `<circle class="hb-glow" cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="9" fill="${c}" style="animation-delay:${(i * .29 % 1.6).toFixed(2)}s"/><circle cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="3.6" fill="${c}"/>`; }
+    return `<g filter="url(#pd)">${g}</g>${l}`;
+  }
+  const bow = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" filter="url(#pf)"><path d="M-2 0 C-20 -18 -34 -6 -26 4 C-20 10 -10 6 -2 2Z M2 0 C20 -18 34 -6 26 4 C20 10 10 6 2 2Z" fill="#E3231B" stroke="#A9140E" stroke-width="1.6"/>
+    <path d="M-3 3 L-12 26 L-6 23 L-3 30 L1 5Z M3 3 L12 26 L6 23 L3 30 L-1 5Z" fill="#C41A13" stroke="#A9140E" stroke-width="1.4"/><circle r="6" fill="#E3231B" stroke="#A9140E" stroke-width="1.6"/></g>`;
+  const bauble = (x, y, r, c, str = 0) => `${str ? `<path d="M${x} ${y - r - str} V${y - r}" stroke="#B88A55" stroke-width="1.6"/>` : ""}<g filter="url(#pf)"><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><rect x="${x - r * .32}" y="${y - r - r * .3}" width="${r * .64}" height="${r * .38}" rx="1.5" fill="#E3B23C"/></g><ellipse cx="${x - r * .35}" cy="${y - r * .35}" rx="${r * .22}" ry="${r * .32}" fill="#fff" opacity=".55"/>`;
+  function tree(cx, base, h) {
+    const tiers = 4; let t = "";
+    for (let i = tiers - 1; i >= 0; i--) {                       // bottom tier first so each upper tier overlaps the one below
+      const bot = base - h * .14 - (tiers - 1 - i) * h * .19, top = bot - h * (.29 + i * .0), hw = h * (.15 + i * .062), k = 4 + i;
+      let sc = ""; for (let j = k; j >= 0; j--) { const x = cx - hw + (2 * hw * j) / k; sc += j === k ? `L${x.toFixed(1)} ${bot.toFixed(1)} ` : `Q${(x + hw / k).toFixed(1)} ${(bot + 13).toFixed(1)} ${x.toFixed(1)} ${bot.toFixed(1)} `; }
+      t += `<path d="M${cx} ${(top - (i ? h * .06 : 0)).toFixed(1)} ${sc}Z" fill="${["#3A9C57", "#2E8A4B", "#25763F", "#1F6B3C"][i]}" stroke="#14502B" stroke-width="2" stroke-linejoin="round"/>`;
+    }
+    const orn = [[-.18, .38, "#E3231B"], [.16, .46, "#FFC20E"], [-.05, .58, "#2F6BFF"], [.27, .66, "#E3231B"], [-.3, .72, "#FFC20E"], [.05, .8, "#FF4F9A"], [-.17, .9, "#E3231B"], [.33, .88, "#FFC20E"], [.12, .3, "#FF4F9A"]];
+    const o = orn.map(([dx, dy, c]) => bauble(cx + dx * h * .5 * 1.1, base - h + dy * h * .88, h * .028, c)).join("");
+    const lights = Array.from({ length: 16 }, (_, i) => { const dy = .2 + (i / 16) * .72, sp = (.12 + dy * .42) * h * .5, x = cx + Math.sin(i * 1.9) * sp, y = base - h + dy * h * .88, c = BULBS[i % 5];
+      return `<circle class="hb-glow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${c}" style="animation-delay:${(i * .37 % 1.6).toFixed(2)}s"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#FFF6C8"/>`; }).join("");
+    return `<g filter="url(#pd)"><rect x="${cx - h * .05}" y="${base - h * .14}" width="${h * .1}" height="${h * .14}" fill="#7A4423"/><g filter="url(#pf)">${t}</g></g>${lights}${o}
+      <g filter="url(#pf)"><polygon points="${starPts(cx, base - h - 4, h * .075, h * .033)}" fill="#FFC20E" stroke="#E39400" stroke-width="2"/></g>
+      <circle class="hb-glow" cx="${cx}" cy="${base - h - 4}" r="${h * .11}" fill="#FFE27A" style="animation-duration:2.4s"/>`;
+  }
+  function stocking(x, y, s, c, flip) {
+    return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})" filter="url(#pd)"><path d="M-6 0 V-2" stroke="#B88A55" stroke-width="2"/>
+      <g filter="url(#pf)"><path d="M-16 8 H16 V52 C16 60 22 64 32 66 C44 68 46 86 32 88 L4 88 C-10 88 -16 78 -16 66 Z" fill="${c}" stroke="rgba(80,20,10,.45)" stroke-width="1.6"/>
+      <rect x="-20" y="0" width="40" height="18" rx="7" fill="#FFF8EC" stroke="#D9CFC4" stroke-width="1.6"/><path d="M30 66 C42 68 46 84 34 88 L22 88 C26 80 26 72 30 66Z" fill="#FFF8EC" opacity=".9"/></g>
+      <polygon points="${starPts(0, 42, 8, 3.4)}" fill="#FFC20E"/></g>`;
+  }
+  /* window: a snowy evening outside */
+  const win = `<defs><clipPath id="hWin"><path d="M12 610 V122 A76 76 0 0 1 164 122 V610 Z"/></clipPath></defs>
+    <g clip-path="url(#hWin)"><rect x="0" y="0" width="180" height="620" fill="#3B4F8C" opacity=".42" style="mix-blend-mode:multiply"/>
+    ${Array.from({ length: 26 }, () => `<circle cx="${(12 + rnd() * 152).toFixed(0)}" cy="${(50 + rnd() * 550).toFixed(0)}" r="${(1.5 + rnd() * 2.5).toFixed(1)}" fill="#fff" opacity=".85"/>`).join("")}</g>`;
+  let swags = "";
+  const A = [268, 660, 1050, 1436];
+  for (let i = 0; i < 3; i++) swags += pineSwag(A[i], 302, A[i + 1], 302, 22);
+  const hangBaubles = [[(A[0] + A[1]) / 2, 352, "#E3231B"], [(A[1] + A[2]) / 2, 352, "#FFC20E"], [(A[2] + A[3]) / 2, 352, "#E3231B"]].map(([x, y, c]) => bauble(x, y, 11, c, 12)).join("");
+  const ceil = [[522, 150, "#E3231B", 15], [560, 104, "#FFC20E", 12], [1126, 104, "#2F6BFF", 12], [1166, 156, "#E3231B", 15]].map(([x, y, c, r]) => bauble(x, y, r, c, y - r - 4)).join("");
+  const socks = [[412, 712, "#E3231B", false], [606, 712, "#14994A", true], [1072, 712, "#14994A", false], [1266, 712, "#E3231B", true]].map(([x, y, c, f]) => stocking(x, y, 0.95, c, f)).join("");
+  $("#scene").insertAdjacentHTML("beforeend", `<svg class="hol-deco" viewBox="0 0 1671 941" aria-hidden="true">${win}${lit}${ceil}${swags}${hangBaubles}${A.map((x) => bow(x, 300, 1.05)).join("")}
+    ${holly(612, 236, 1.25, false)}${holly(1068, 236, 1.25, true)}${socks}${tree(214, 772, 360)}</svg>`);
+
+  /* ---- the storefront in the intro (camera coords 1671×941) ---- */
+  const snowCap = (pts, w) => `<path d="M${pts.map((p) => p.join(" ")).join(" L")}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    pts.slice(0, -1).map(([x, y], i) => { const [x2, y2] = pts[i + 1], mx = (x + x2) / 2, my = (y + y2) / 2; return `<ellipse cx="${mx}" cy="${my + w * .45}" rx="${w * .4}" ry="${w * .55}" fill="#fff"/>`; }).join("");
+  const inDeco = `<svg class="hol-in" viewBox="0 0 1671 941" aria-hidden="true"><g filter="url(#pd)" opacity=".96">
+      ${snowCap([[400, 330], [520, 256], [640, 184], [760, 114], [838, 70]], 12)}${snowCap([[842, 70], [930, 120], [1050, 190], [1160, 256], [1266, 320]], 12)}
+      ${snowCap([[462, 98], [602, 98]], 12)}<ellipse cx="304" cy="298" rx="34" ry="7" fill="#fff"/></g>
+      ${pineSwag(478, 416, 724, 416, 14, true)}${pineSwag(724, 416, 966, 416, 14, true)}${pineSwag(966, 416, 1212, 416, 14, true)}${[478, 724, 966, 1212].map((x) => bow(x, 414, .9)).join("")}
+      <path d="M340 860 Q620 836 840 846 T1390 858 L1671 870 V941 H0 V870 Z" fill="#fff" opacity=".55" style="mix-blend-mode:screen"/></svg>`;
+  $(".in-cam .in-on").insertAdjacentHTML("afterend", inDeco);
+  const wreathRing = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2, x = 82 + Math.cos(a) * 24, y = 205 + Math.sin(a) * 24;
+    return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="5" fill="${PINE[i % 4]}" transform="rotate(${((a * 180) / Math.PI + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join("");
+  $("#inDoor").insertAdjacentHTML("beforeend", `<svg class="hol-door" viewBox="0 0 164 293" aria-hidden="true"><g filter="url(#pd)">${wreathRing}</g>
+    ${[[64, 186], [100, 188], [104, 222], [62, 224], [82, 181]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#E3231B"/>`).join("")}${bow(82, 228, .6)}</svg>`);
+
+  /* ---- Pospus gets a Santa hat: white fur brim over his cap, a floppy red tip and a pompom ---- */
+  async function hatPose(k) {
+    const [src, w, h] = PP[k], im = new Image(); im.src = src; await im.decode();
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g = cv.getContext("2d"); g.drawImage(im, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, Math.round(h * .5)).data, rows = [];
+    for (let y = 0; y < h * .5; y++) { let n = 0, a = w, b = 0; for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 200 && d[i] > 170 && d[i + 1] < 100 && d[i + 2] < 100) { n++; a = Math.min(a, x); b = Math.max(b, x); } } rows.push([n, a, b]); }
+    const peak = Math.max(...rows.map((r) => r[0])); if (peak < 8) return;
+    const keep = rows.map((r, y) => [y, ...r]).filter((r) => r[1] > peak * .3);
+    const y0 = keep[0][0], y1 = keep[keep.length - 1][0], xs = keep.map((r) => r[2]).sort((p, q) => p - q), xe = keep.map((r) => r[3]).sort((p, q) => p - q);
+    const x0 = xs[Math.floor(xs.length * .1)], x1 = xe[Math.floor(xe.length * .9)], bw = x1 - x0, bh = y1 - y0;
+    /* floppy tip: from the crown, over to the right side */
+    const tx = Math.min(w - bw * .12, x1 - bw * .02), ty = y0 + bh * .52;
+    g.lineJoin = "round"; g.lineWidth = Math.max(1.4, bw * .018); g.strokeStyle = "#8E1A14";
+    const tip = new Path2D(); tip.moveTo(x0 + bw * .3, y0 + bh * .22); tip.bezierCurveTo(x0 + bw * .55, y0 - bh * .2, x1 - bw * .05, y0 - bh * .05, tx, ty);
+    tip.bezierCurveTo(x1 - bw * .2, y0 + bh * .14, x0 + bw * .72, y0 + bh * .2, x0 + bw * .7, y0 + bh * .38); tip.closePath();
+    const rg = g.createLinearGradient(0, y0 - bh * .2, 0, ty); rg.addColorStop(0, "#F0443A"); rg.addColorStop(1, "#C8211A"); g.fillStyle = rg; g.fill(tip); g.stroke(tip);
+    /* fur brim */
+    const by = y0 + bh * .66, bH = bh * .34 + 2, rr = bH / 2, bx0 = x0 - bw * .02, bx1 = x1 + bw * .02;
+    const br = new Path2D(); br.roundRect(bx0, by, bx1 - bx0, bH, rr);
+    const wg = g.createLinearGradient(0, by, 0, by + bH); wg.addColorStop(0, "#FFFFFF"); wg.addColorStop(1, "#E9E2DA");
+    g.fillStyle = wg; g.fill(br); g.lineWidth = Math.max(1, bw * .012); g.strokeStyle = "#CBBEB2"; g.stroke(br);
+    g.fillStyle = "rgba(255,255,255,.95)"; for (let x = bx0 + rr; x < bx1 - rr * .5; x += rr * .9) { g.beginPath(); g.arc(x, by + rr * .25, rr * .42, 0, Math.PI * 2); g.fill(); }
+    /* pompom */
+    const pr = Math.max(4, bw * .11), pg = g.createRadialGradient(tx - pr * .35, ty - pr * .35, pr * .2, tx, ty, pr);
+    pg.addColorStop(0, "#fff"); pg.addColorStop(1, "#DDD5CC"); g.fillStyle = pg; g.beginPath(); g.arc(tx, ty, pr, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#C9BDB1"; g.lineWidth = 1; g.stroke();
+    const url = cv.toDataURL("image/png"); PP[k][0] = url; PP_IMG[k].src = url;
+    $$(`#pospus img[data-pose="${k}"], #inPP img[data-pose="${k}"]`).forEach((el) => (el.src = url));
+  }
+  Promise.all(Object.keys(PP).map((k) => hatPose(k).catch(() => {})));
 }
 
 /* snow: on the shop in season (not while editing), and on a received card that carries holiday stickers */
@@ -5393,6 +5488,8 @@ drawRx = ((orig) => function () { orig(); document.body.classList.toggle("rx-hol
 addEventListener("hashchange", () => { if (!/^#\/k\//.test(location.hash)) document.body.classList.remove("rx-holiday"); });
 
 document.head.insertAdjacentHTML("beforeend", `<style>
+.hol-in, .hol-door { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.hol-in { width: 1671px; height: 941px; }
 .hol-deco { position: absolute; left: 0; top: 0; width: 1671px; height: 941px; z-index: 1; pointer-events: none; overflow: visible; }
 .hol-deco .hb-glow { opacity: .28; animation: hbTwinkle 1.6s ease-in-out infinite alternate; }
 @keyframes hbTwinkle { from { opacity: .08; } to { opacity: .42; } }
@@ -5408,6 +5505,11 @@ body.season-holiday #intro:not([hidden]) ~ .snow { opacity: 1; }
 #modal:not([hidden]) ~ .snow, #letter:not([hidden]) ~ .snow { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) { .snow, .hol-deco .hb-glow { animation: none; } .snow { display: none; } }
 </style>`);
+
+/* holiday lettering once the fonts are in */
+Promise.race([document.fonts.load("800 96px 'Plus Jakarta Sans'"), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => {
+  for (const id of HOL.stickers) if (LETTERING[id] && !STK[id].src) STK[id].src = letteringPNG(LETTERING[id]);
+});
 
 /* ------------------------------------------------------------ router + boot */
 function route() {
